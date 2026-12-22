@@ -1,0 +1,146 @@
+{
+ "btn-primary": [
+  420,
+  131
+ ],
+ "btn-gold": [
+  420,
+  124
+ ],
+ "btn-light": [
+  420,
+  153
+ ],
+ "btn-secondary": [
+  420,
+  102
+ ],
+ "btn-danger": [
+  420,
+  121
+ ],
+ "btn-round-white": [
+  159,
+  160
+ ],
+ "btn-round-blue": [
+  159,
+  160
+ ],
+ "btn-round-navy": [
+  157,
+  160
+ ],
+ "btn-round-green": [
+  153,
+  160
+ ],
+ "panel-modal": [
+  300,
+  212
+ ],
+ "panel-card": [
+  240,
+  212
+ ],
+ "panel-navy": [
+  240,
+  91
+ ],
+ "panel-glass": [
+  240,
+  77
+ ],
+ "pill-white": [
+  360,
+  128
+ ],
+ "pill-navy": [
+  360,
+  119
+ ],
+ "pill-title": [
+  420,
+  145
+ ],
+ "tab-active": [
+  300,
+  74
+ ],
+ "tab-idle": [
+  300,
+  101
+ ],
+ "tab-bar": [
+  300,
+  89
+ ],
+ "hint-bar": [
+  420,
+  108
+ ],
+ "toggle-on": [
+  200,
+  63
+ ],
+ "toggle-off": [
+  200,
+  68
+ ],
+ "toggle-knob": [
+  108,
+  110
+ ],
+ "bar-track": [
+  360,
+  56
+ ],
+ "bar-fill": [
+  360,
+  52
+ ],
+ "stick-base": [
+  297,
+  300
+ ],
+ "stick-knob": [
+  145,
+  150
+ ],
+ "act-grab": [
+  196,
+  200
+ ],
+ "act-punch": [
+  196,
+  200
+ ],
+ "act-kick": [
+  199,
+  200
+ ],
+ "act-jump": [
+  192,
+  200
+ ],
+ "act-skill": [
+  194,
+  200
+ ],
+ "act-attack": [
+  198,
+  200
+ ],
+ "icon-star": [
+  96,
+  94
+ ],
+ "icon-coin": [
+  94,
+  96
+ ],
+ "icon-heart": [
+  96,
+  84
+ ]
+}
