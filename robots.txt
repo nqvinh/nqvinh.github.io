@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nqvinh.dev/blog/sitemap.xml

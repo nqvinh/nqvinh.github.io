@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+  <rss version="2.0">
+    <channel>
+        <title>Vinh Nguyen — Devblog</title>
+        <link>https://nqvinh.dev/blog/</link>
+        <description>Notes on building AI agents, games, and developer tools.</description>
+        <item>
+          <title>Tạo video AI bằng tài khoản SuperGrok thông qua MCP server</title>
+          <link>https://nqvinh.dev/blog/chain-video-pipeline-vi/</link>
+          <guid>https://nqvinh.dev/blog/chain-video-pipeline-vi/</guid>
+          <description>Model video chỉ gen được vài giây mỗi lần và nhân vật hay đổi mặt giữa các clip. Mình dựng một MCP server để agent như Claude Code hay Codex CLI điều khiển, chạy video bằng token web auth của tài khoản SuperGrok, và một pipeline chain video: director, character sheet, storyboard, preframe, video, rồi nối bằng ffmpeg. Bài này giải thích cách làm và vì sao nó giữ được nhân vật nhất quán.</description>
+          <pubDate>Sun, 05 Jul 2026 00:00:00 GMT</pubDate>
+        </item>
+<item>
+          <title>Generating AI video with a SuperGrok account through an MCP server</title>
+          <link>https://nqvinh.dev/blog/chain-video-pipeline/</link>
+          <guid>https://nqvinh.dev/blog/chain-video-pipeline/</guid>
+          <description>Video models generate a few seconds at a time and the character keeps changing face between clips. I built an MCP server so agents like Claude Code or Codex CLI can drive it, run video on a SuperGrok account's web auth token, and a chain-video pipeline: director, character sheet, storyboard, preframe, video, then stitch with ffmpeg. Here's how it works and why it keeps the character consistent.</description>
+          <pubDate>Sun, 05 Jul 2026 00:00:00 GMT</pubDate>
+        </item>
+<item>
+          <title>Hermes Agent: con AI tự học việc của bạn, từ tự nộp đơn xin việc tới bản tin 7h sáng</title>
+          <link>https://nqvinh.dev/blog/hermes-agent-vi/</link>
+          <guid>https://nqvinh.dev/blog/hermes-agent-vi/</guid>
+          <description>Hermes Agent không phải một model. Nó là agent mã nguồn mở, chạy nền 24/7, tự biến việc đã làm thành skill để tái dùng, và bạn ra lệnh cho nó ngay trên Telegram. Bài này kể vài thứ người ta build thật, rồi cách cài nhanh nhất.</description>
+          <pubDate>Sat, 20 Jun 2026 00:00:00 GMT</pubDate>
+        </item>
+<item>
+          <title>Hermes Agent: the AI that learns your work, from auto-applying to jobs to your 7am briefing</title>
+          <link>https://nqvinh.dev/blog/hermes-agent/</link>
+          <guid>https://nqvinh.dev/blog/hermes-agent/</guid>
+          <description>Hermes Agent is not a model. It is an open-source agent that runs 24/7, turns solved tasks into reusable skills, and lives on Telegram. Here are a few things people actually built with it, then the fastest way to set it up.</description>
+          <pubDate>Sat, 20 Jun 2026 00:00:00 GMT</pubDate>
+        </item>
+    </channel>
+  </rss>

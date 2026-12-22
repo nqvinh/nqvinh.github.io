@@ -1,0 +1,14 @@
+{
+  "name": "Louis Nguyen - a small planet to explore",
+  "short_name": "Louis Nguyen",
+  "description": "Walk, kick and explore the small planet of Louis Nguyen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#9fd8e0",
+  "theme_color": "#9fd8e0",
+  "icons": [
+    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
