@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../storage-shim.js"></script>
+    <meta name="robots" content="noindex">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Drop Race</title>
+    <meta name="theme-color" content="#ff5fa2" />
+    <script type="module" crossorigin src="./assets/race-B8TZhgsc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/race-DZYJ647J.css">
+  </head>
+  <body>
+    <main id="shell" class="shell">
+      <header class="top">
+        <div class="brand"><h1 data-i18n="app.name">Drop Race</h1></div>
+      </header>
+      <p class="tagline" data-i18n="app.tagline">Type your names. Floppy ragdolls race. One winner.</p>
+
+      <section class="card" aria-labelledby="entries-title">
+        <div class="card-head">
+          <h2 id="entries-title" data-i18n="entries.title">Who is racing?</h2>
+          <span id="entries-count" class="count"></span>
+        </div>
+        <div id="presets" class="presets"></div>
+        <ul id="entries" class="entries"></ul>
+        <div class="row-actions">
+          <button id="add" class="btn ghost" type="button" data-i18n="entries.add">Add entry</button>
+          <button id="bulk-toggle" class="btn ghost" type="button" data-i18n="entries.bulk">Paste a list</button>
+          <button id="shuffle" class="btn ghost" type="button" data-i18n="entries.shuffle">Mix up</button>
+          <button id="clear" class="btn ghost" type="button" data-i18n="entries.clear">Clear all</button>
+        </div>
+        <div id="bulk" class="bulk" hidden>
+          <textarea id="bulk-text" rows="5" data-i18n-placeholder="entries.bulkPlaceholder" placeholder="One name per line"></textarea>
+          <button id="bulk-add" class="btn" type="button" data-i18n="entries.bulkAdd">Add these</button>
+        </div>
+        <p id="entries-msg" class="msg" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="mode-title">
+        <h2 id="mode-title" data-i18n="mode.title">Pick a race</h2>
+        <div id="modes" class="modes"></div>
+        <h3 class="sub" data-i18n="length.title">Race length</h3>
+        <div id="lengths" class="seg" role="radiogroup"></div>
+      </section>
+
+      <button id="start" class="btn big" type="button" data-i18n="start.go">Start the race</button>
+      <p id="start-msg" class="msg" role="status"></p>
+
+      <section id="history" class="card" aria-labelledby="history-title" hidden></section>
+    </main>
+
+    <div id="stage" class="stage" hidden>
+      <canvas id="gl" class="gl"></canvas>
+      <canvas id="rush" class="rush" aria-hidden="true"></canvas>
+      <div id="hud" class="hud"></div>
+      <div id="loading" class="loading" hidden></div>
+      <div id="result" class="result" hidden></div>
+    </div>
+  </body>
+</html>

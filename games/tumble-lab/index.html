@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../storage-shim.js"></script>
+<meta name="robots" content="noindex,nofollow" />
+    <meta name="robots" content="noindex">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#bfe3f5" />
+    <title>Tumble Lab</title>
+    <style>
+      
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe3f5; overscroll-behavior: none; }
+      
+      html, body, canvas {
+        -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+        -webkit-tap-highlight-color: transparent; touch-action: none;
+      }
+      
+      #menu-backdrop { position: fixed; inset: 0; overflow: hidden; background-color: #8fd3f5; }
+      #menu-backdrop::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='%237BC4EA'><ellipse cx='34' cy='40' rx='12' ry='10'/><circle cx='20' cy='24' r='5'/><circle cx='32' cy='18' r='5'/><circle cx='45' cy='22' r='5'/><path d='M112 96l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z' transform='rotate(-12 112 116) scale(1 .85)'/><circle cx='128' cy='34' r='9'/><circle cx='142' cy='48' r='5'/><circle cx='40' cy='128' r='7'/></g></svg>"); background-size: 160px 160px; }
+      @media (max-aspect-ratio: 85/100) { #menu-backdrop::before { background-size: 120px 120px; } }
+      #menu-backdrop[data-style='soft']::after { content: ''; position: absolute; inset: 0; background: rgba(143, 211, 245, 0.35); }
+      #game-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+      
+      #ui-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; pointer-events: none; }
+      
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2.2vmin; background: #bfe3f5; transition: opacity 0.25s ease-out;
+        font: 600 max(14px, 2.4vmin) ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif; color: #2a3a5c;
+      }
+      #boot-splash.done { opacity: 0; pointer-events: none; }
+      #boot-name { font: 700 min(15vmin, 72px) 'Fredoka', ui-rounded, system-ui, sans-serif; color: #2b2440; transform: rotate(-3deg); }
+      #boot-bar { width: min(46vmin, 60vw); height: 1.6vmin; min-height: 8px; border-radius: 99px; background: rgba(42, 58, 92, 0.18); overflow: hidden; }
+      #boot-fill { display: block; width: 6%; height: 100%; border-radius: 99px; background: #ff5fa2; transition: width 0.3s ease-out; }
+    </style>
+    <script type="module" crossorigin src="./assets/game-g2PITirr.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-CXNgP4uN.js">
+    <link rel="stylesheet" crossorigin href="./assets/game-4gYTLyRf.css">
+  </head>
+  <body>
+    <div id="menu-backdrop" hidden></div>
+    <canvas id="game-canvas" aria-label="Game view"></canvas>
+    <canvas id="ui-canvas" aria-hidden="true"></canvas>
+    <div id="boot-splash" role="status" aria-live="polite">
+      <strong id="boot-name">Tumble Lab</strong><script>if (/[?&]lang=vi/.test(location.search)) document.getElementById('boot-name').textContent = document.title = 'Té Nhào'</script>
+      <div id="boot-bar"><span id="boot-fill"></span></div>
+      <span id="boot-text">Loading…</span>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "drop-race",
+    "name": { "en": "Drop Race", "vi": "Đua Rơi" },
+    "icon": "/games/drop-race/icon-192.png",
+    "url": "/games/drop-race/index.html",
+    "added": "2026-12-24",
+    "order": 1
+  },
+  {
+    "id": "tumble-lab",
+    "name": { "en": "Tumble Lab", "vi": "Té Nhào" },
+    "icon": "/games/tumble-lab/icon-192.png",
+    "url": "/games/tumble-lab/index.html",
+    "added": "2026-12-24",
+    "order": 2
+  }
+]
