@@ -62,6 +62,35 @@
         if (fill) fill.style.width = Math.round(boot.at * 100) + '%';
         if (bar) bar.setAttribute('aria-valuenow', Math.round(boot.at * 100));
       } };
+      // A visitor who cannot get the game is told so, with a button (also called by main.ts).
+      boot.fail = function () {
+        var vi = lang === 'vi', text = document.getElementById('boot-text'), bar = document.getElementById('boot-bar');
+        if (text) text.textContent = vi ? 'Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c' : 'Could not load';
+        if (bar) bar.outerHTML = '<button class="boot-reload" onclick="location.reload()">\u21bb ' + (vi ? 'T\u1ea3i l\u1ea1i' : 'Reload') + '</button>';
+      };
+      // The same second and third attempt as in src/core/try-again.ts, for what loads before that file is there: not for a file that is missing.
+      boot.again = function (urls, n, go, giveUp) {
+        var waits = [3000, 15000];
+        if (n >= waits.length) { giveUp(); return; }
+        Promise.all(urls.map(function (u) {
+          return fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok || r.status >= 500 || r.status === 429; }, function () { return true; });
+        })).then(function (help) { if (help.indexOf(false) < 0) setTimeout(go, waits[n]); else giveUp(); });
+      };
+      // The program (with the parts it names) and its style sheet. Later parts of the game look after themselves.
+      var tries = {}, sheetThere, sheetLost;
+      document.addEventListener('error', function (e) {
+        var t = e.target, program = t.tagName === 'SCRIPT' && t.type === 'module', url = program ? t.src : t.href;
+        if (boot.done || !url || !(program || t.rel === 'stylesheet') || url.indexOf(location.origin) !== 0) return;
+        var n = tries[url] = (tries[url] || 0) + 1, urls = [url];
+        if (program) document.querySelectorAll('link[rel=modulepreload]').forEach(function (l) { urls.push(l.href); });
+        else if (!boot.sheet) { boot.sheet = new Promise(function (a, b) { sheetThere = a; sheetLost = b; }); boot.sheet.catch(function () {}); }
+        boot.again(urls, n - 1, function () {
+          var next = document.createElement(t.tagName);
+          next.crossOrigin = '';
+          if (program) { next.type = 'module'; next.src = url; } else { next.rel = 'stylesheet'; next.onload = sheetThere; next.href = url; }
+          t.replaceWith(next);
+        }, program ? boot.fail : function () { sheetLost(new Error('no style sheet')); });
+      }, true);
       var got = 0;
       document.addEventListener('load', function (e) {
         if (e.target.rel !== 'modulepreload' || boot.at >= .2) return;
@@ -108,10 +137,10 @@
       @media (max-aspect-ratio: 3/2) { #boot { --logo: min(13vw, 9vh); } .boot-logo { left: 0; right: 0; top: calc(3vh + env(safe-area-inset-top, 0px)); } .boot-logo span { display: inline; } }
       @media (prefers-reduced-motion: reduce) { .boot-art img { animation: none; transition: none; } .boot-dots { display: none; } #boot .boot-fill { transition: none; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-C3A82PUy.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-C549NTFc.js">
+    <script type="module" crossorigin src="./assets/index-Cdbk73bp.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-CNtHmo3x.js">
     <link rel="stylesheet" crossorigin href="./assets/index-Dr-YPHan.css">
-    <link rel="modulepreload" crossorigin href="./assets/rapier-CtMHBJMs.js">
+    <link rel="modulepreload" crossorigin href="./assets/rapier-dK7nuPYk.js">
     <link rel="preload" as="fetch" type="application/wasm" crossorigin href="./assets/rapier-u8gCVdJH.wasm">
   </head>
   <body>
@@ -130,16 +159,23 @@
         (function () {
           var root = document.documentElement, box = document.getElementById('boot'), text = document.getElementById('boot-text');
           // The browser takes the first line that fits (and the other shape when a phone is turned); the background colours stand in until then.
-          var pic = document.createElement('picture'), base = './splash-' + root.dataset.sky, img = new Image();
-          [['tall', 'avif'], ['tall', 'webp'], ['wide', 'avif'], ['wide', 'webp']].forEach(function (k) {
-            var s = document.createElement('source');
-            if (k[0] === 'tall') s.media = '(max-aspect-ratio: 13/20)';
-            s.type = 'image/' + k[1]; s.srcset = base + '-' + k[0] + '.' + k[1]; pic.appendChild(s);
-          });
-          img.alt = ''; img.decoding = 'async'; img.setAttribute('fetchpriority', 'high');
-          img.onload = function () { img.className = 'in'; };
-          pic.appendChild(img); img.src = base + '-wide.webp';
-          document.getElementById('boot-art').appendChild(pic);
+          // One that fails is asked for again as long as the loading screen is up; nothing waits for it.
+          var paint = function (n) {
+            var pic = document.createElement('picture'), base = './splash-' + root.dataset.sky, img = new Image();
+            [['tall', 'avif'], ['tall', 'webp'], ['wide', 'avif'], ['wide', 'webp']].forEach(function (k) {
+              var s = document.createElement('source');
+              if (k[0] === 'tall') s.media = '(max-aspect-ratio: 13/20)';
+              s.type = 'image/' + k[1]; s.srcset = base + '-' + k[0] + '.' + k[1]; pic.appendChild(s);
+            });
+            img.alt = ''; img.decoding = 'async'; img.setAttribute('fetchpriority', 'high');
+            img.onload = function () { img.className = 'in'; };
+            img.onerror = function () {
+              window.__boot.again([img.currentSrc || img.src], n, function () { if (window.__boot.done || !pic.isConnected) return; pic.remove(); paint(n + 1); }, function () {});
+            };
+            pic.appendChild(img); img.src = base + '-wide.webp';
+            document.getElementById('boot-art').appendChild(pic);
+          };
+          paint(0);
           if (root.lang === 'vi') text.textContent = 'Louis \u0111ang ch\u1ea1y t\u1edbi\u2026';
           // Letters appear once, in the right font; without it after 3 s in the system's.
           var face = root.lang === 'vi' ? '700 18px "Boot vi"' : '700 18px Boot', shown = false;
