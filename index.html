@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Louis Nguyen - a small planet to explore</title>
-    <meta name="description" content="Walk, kick and explore the small planet of Louis Nguyen: game developer, full-stack developer, system design architect." />
+    <meta name="description" content="Walk, kick and explore the small planet of Louis Nguyen: CTO at a game studio." />
     <meta name="theme-color" content="#9fd8e0" />
     <link rel="canonical" href="https://nqvinh.dev/" />
     <!-- What chat apps show for a link. The picture comes from scripts/share-image.mjs. Apps remember it by address: raise ?v= when it changes. -->
@@ -12,36 +12,102 @@
     <meta property="og:site_name" content="Louis Nguyen" />
     <meta property="og:url" content="https://nqvinh.dev/" />
     <meta property="og:title" content="Louis Nguyen - a small planet to explore" />
-    <meta property="og:description" content="Walk, kick and explore the small planet of Louis Nguyen: game developer, full-stack developer, system design architect." />
+    <meta property="og:description" content="Walk, kick and explore the small planet of Louis Nguyen: CTO at a game studio." />
     <meta property="og:image" content="https://nqvinh.dev/share.jpg?v=1" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Louis on the plaza of his small planet, beside his name" />
+    <meta property="og:image:alt" content="Louis on the plaza of the small planet, beside the name" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./android-chrome-192x192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
+    <link rel="preload" as="image" type="image/webp" href="./louis-run.webp" />
+    <script>
+    (function () {
+      var D = Math.PI / 180, R = 180 / Math.PI, d = new Date();
+      var y = d.getFullYear();
+      var doy = Math.floor((Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 0)) / 864e5);
+      var u = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+      var lat = 20, lon = -d.getTimezoneOffset() / 60 * 15;
+      try {
+        var raw = localStorage.getItem('nqv.visitor');
+        if (raw) { var c = JSON.parse(raw); if (c && c.v && typeof c.v.lat === 'number' && typeof c.v.lon === 'number' && Date.now() - c.t < 864e5) { lat = c.v.lat; lon = c.v.lon; } }
+      } catch (e) {}
+      var decl = -23.44 * D * Math.cos(2 * Math.PI / 365 * (doy + 10));
+      var B = 2 * Math.PI * (doy - 81) / 364;
+      var eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+      var solarTime = u + lon / 15 + eot / 60;
+      var hourAngle = (solarTime - 12) * 15 * D;
+      var latRad = lat * D;
+      var sinAlt = Math.sin(latRad) * Math.sin(decl) + Math.cos(latRad) * Math.cos(decl) * Math.cos(hourAngle);
+      var altitude = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * R;
+      var sky = altitude < -6 ? 'night' : 'day';
+      document.documentElement.dataset.sky = sky;
+      var link = document.createElement('link');
+      link.rel = 'preload'; link.as = 'image'; link.type = 'image/webp';
+      link.href = './loading-' + sky + '.webp';
+      document.head.appendChild(link);
+    })();
+    </script>
     <style>
+      :root { --bs: 200px; }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8e0; overscroll-behavior: none; }
       #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
       #ui, #touch { position: fixed; inset: 0; pointer-events: none; }
-      #boot { position: fixed; inset: 0; display: grid; place-items: center; font: 600 18px/1.4 system-ui, sans-serif; color: #1d3a4a; background: #9fd8e0; transition: opacity .5s; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: calc(42vh - 68px); background: linear-gradient(to bottom, #4c4aa6 0%, #8d7bd0 30%, #e9a7bd 55%, #ffbc94 80%); z-index: 10; transition: opacity .6s ease-out; }
       #boot.gone { opacity: 0; pointer-events: none; }
+      [data-sky="night"] #boot { background: #4f69a5; }
+      .boot-cover { position: relative; width: max(100vw, calc(100vh * 1836 / 631)); height: max(100vh, calc(100vw * 631 / 1836)); flex-shrink: 0; background: no-repeat center / 100% 100%; --bs: calc(0.23 * max(100vh, 100vw * 631 / 1836)); }
+      [data-sky="day"] .boot-cover { background-image: url(./loading-day.webp); }
+      [data-sky="night"] .boot-cover { background-image: url(./loading-night.webp); }
+      .boot-sprite { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: var(--bs); height: var(--bs); background: url(./louis-run.webp) 0 0 / calc(7 * var(--bs)) calc(2 * var(--bs)) no-repeat; animation: boot-col .3s steps(7) infinite, boot-row .6s steps(2) infinite; z-index: 1; }
+      .boot-still { display: none; position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: calc(var(--bs) * 0.5); height: calc(var(--bs) * 0.5); object-fit: contain; z-index: 1; }
+      .boot-shadow { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: calc(var(--bs) * 0.45); height: calc(var(--bs) * 0.08); background: radial-gradient(ellipse, rgba(29,58,74,.2) 0%, transparent 70%); border-radius: 50%; z-index: 1; }
+      .boot-text { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); margin: 0; font: 600 16px/1.4 system-ui, sans-serif; color: #1d3a4a; white-space: nowrap; z-index: 1; }
+      [data-sky="night"] .boot-text { color: rgba(255,255,255,.85); }
+      .boot-bar { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: 140px; height: 5px; background: rgba(29,58,74,.2); border-radius: 3px; overflow: hidden; z-index: 1; }
+      [data-sky="night"] .boot-bar { background: rgba(255,255,255,.18); }
+      .boot-fill { height: 100%; width: 0%; background: #1d3a4a; border-radius: 3px; transition: width .3s ease-out; }
+      [data-sky="night"] .boot-fill { background: rgba(255,255,255,.85); }
+      .boot-reload { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); padding: 8px 20px; background: rgba(29,58,74,.1); border: 1px solid rgba(29,58,74,.25); border-radius: 20px; color: #1d3a4a; font: 500 14px/1 system-ui, sans-serif; cursor: pointer; z-index: 1; }
+      [data-sky="night"] .boot-reload { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.3); color: rgba(255,255,255,.85); }
+      @keyframes boot-col { to { background-position-x: calc(-7 * var(--bs)); } }
+      @keyframes boot-row { to { background-position-y: calc(-2 * var(--bs)); } }
+      @keyframes boot-scroll { to { transform: translateX(-500px); } }
+      @media (max-width: 600px) { :root { --bs: 170px; } }
+      @media (prefers-reduced-motion: reduce) { .boot-scenery { animation: none; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-u_Q2kZH4.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-DNBmbo3s.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DhIkF7gQ.css">
+    <script type="module" crossorigin src="./assets/index-DvRtXRCL.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-is3AtkWI.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-t6MuzDIp.css">
   </head>
   <body>
     <canvas id="stage" tabindex="0"></canvas>
     <div id="touch"></div>
     <div id="ui"></div>
-    <div id="boot">Waking Louis up...</div>
-    <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;background:#9fd8e0;color:#1d3a4a;font:600 18px/1.4 system-ui,sans-serif">Louis Nguyen (nqvinh): this page needs JavaScript. Trang này cần JavaScript.<br>https://github.com/nqvinh</p></noscript>
-    <script>if ((navigator.language || "").toLowerCase().indexOf("vi") === 0) document.getElementById("boot").textContent = "Đang đánh thức Louis..."</script>
+    <div id="boot">
+      <div class="boot-cover">
+        <div class="boot-sprite" aria-hidden="true"></div>
+        <img class="boot-still" src="./preload.webp" alt="Louis" width="100" height="100" aria-hidden="true" />
+        <div class="boot-shadow" aria-hidden="true"></div>
+        <p class="boot-text" id="boot-text">Waking Louis up...</p>
+        <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+      </div>
+    </div>
+    <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;background:#9fd8e0;color:#1d3a4a;font:600 18px/1.4 system-ui,sans-serif">Louis Nguyen (nqvinh): this page needs JavaScript. Trang này cần JavaScript.</p></noscript>
+    <script>
+      (function(){
+        var vi = (navigator.language||'').toLowerCase().indexOf('vi') === 0;
+        if (vi) document.getElementById('boot-text').textContent = '\u0110ang \u0111\u00e1nh th\u1ee9c Louis\u2026';
+        var i = new Image(); i.src = './louis-run.webp';
+        i.onerror = function(){ var s = document.querySelector('.boot-sprite'); if(s) s.style.display='none'; var t = document.querySelector('.boot-still'); if(t) t.style.display='block'; };
+      })();
+    </script>
   </body>
 </html>
