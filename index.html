@@ -7,17 +7,17 @@
     <meta name="description" content="Walk, kick and explore the small planet of Louis Nguyen: CTO at a game studio." />
     <meta name="theme-color" content="#9fd8e0" />
     <link rel="canonical" href="https://nqvinh.dev/" />
-    <!-- What chat apps show for a link. The picture comes from scripts/share-image.mjs. Apps remember it by address: raise ?v= when it changes. -->
+    <!-- What chat apps show for a link. The picture comes from scripts/share-picture.mjs. Apps remember it by address: raise ?v= when it changes. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Louis Nguyen" />
     <meta property="og:url" content="https://nqvinh.dev/" />
     <meta property="og:title" content="Louis Nguyen - a small planet to explore" />
     <meta property="og:description" content="Walk, kick and explore the small planet of Louis Nguyen: CTO at a game studio." />
-    <meta property="og:image" content="https://nqvinh.dev/share.jpg?v=1" />
+    <meta property="og:image" content="https://nqvinh.dev/share.jpg?v=2" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Louis on the plaza of the small planet, beside the name" />
+    <meta property="og:image:alt" content="Louis and four fluffy friends run toward you, the small planet behind them" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,18 +27,14 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./android-chrome-192x192.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
-    <link rel="preload" as="image" type="image/webp" href="./louis-run.webp" />
     <script>
     (function () {
       var D = Math.PI / 180, R = 180 / Math.PI, d = new Date();
       var y = d.getFullYear();
       var doy = Math.floor((Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 0)) / 864e5);
       var u = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
-      var lat = 20, lon = -d.getTimezoneOffset() / 60 * 15;
-      try {
-        var raw = localStorage.getItem('nqv.visitor');
-        if (raw) { var c = JSON.parse(raw); if (c && c.v && typeof c.v.lat === 'number' && typeof c.v.lon === 'number' && Date.now() - c.t < 864e5) { lat = c.v.lat; lon = c.v.lon; } }
-      } catch (e) {}
+      // The place whose sun lights the game (src/world/visitor-place.ts), so the painting and the title behind it always show the same hour.
+      var lat = 10.8, lon = 106.7;
       var decl = -23.44 * D * Math.cos(2 * Math.PI / 365 * (doy + 10));
       var B = 2 * Math.PI * (doy - 81) / 364;
       var eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
@@ -49,65 +45,110 @@
       var altitude = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * R;
       var sky = altitude < -6 ? 'night' : 'day';
       document.documentElement.dataset.sky = sky;
-      var link = document.createElement('link');
-      link.rel = 'preload'; link.as = 'image'; link.type = 'image/webp';
-      link.href = './loading-' + sky + '.webp';
-      document.head.appendChild(link);
+      // The language of the game (saved choice first), and its font before anything is written.
+      var lang = (navigator.language || '').toLowerCase().indexOf('vi') === 0 ? 'vi' : 'en';
+      try { var l = JSON.parse(localStorage.getItem('nqv.lang') || 'null'); if (l === 'vi' || l === 'en') lang = l; } catch (e) {}
+      document.documentElement.lang = lang;
+      (lang === 'vi' ? ['baloo2-latin', 'baloo2-vietnamese'] : ['fredoka-latin']).forEach(function (f) {
+        var link = document.createElement('link');
+        link.rel = 'preload'; link.as = 'font'; link.type = 'font/woff2'; link.crossOrigin = 'anonymous';
+        link.href = './ui/fonts/' + f + '.woff2';
+        document.head.appendChild(link);
+      });
+      // Loading screen, part 1 of the bar: the parts of the program as they arrive (part 2 is in main.ts).
+      var boot = window.__boot = { at: 0, set: function (f) {
+        boot.at = Math.max(boot.at, Math.min(1, f));
+        var fill = document.getElementById('boot-fill'), bar = document.getElementById('boot-bar');
+        if (fill) fill.style.width = Math.round(boot.at * 100) + '%';
+        if (bar) bar.setAttribute('aria-valuenow', Math.round(boot.at * 100));
+      } };
+      var got = 0;
+      document.addEventListener('load', function (e) {
+        if (e.target.rel !== 'modulepreload' || boot.at >= .2) return;
+        boot.set(.2 * ++got / (document.querySelectorAll('link[rel=modulepreload]').length + 1));
+      }, true);
     })();
     </script>
     <style>
-      :root { --bs: 200px; }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8e0; overscroll-behavior: none; }
       #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
       #ui, #touch { position: fixed; inset: 0; pointer-events: none; }
-      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; background: linear-gradient(to bottom, #4c4aa6 0%, #8d7bd0 30%, #e9a7bd 55%, #ffbc94 80%); z-index: 10; transition: opacity .6s ease-out; }
+      /* Loading screen: one painting (day or night, wide or tall: only that one is loaded), the name in its sky, the bar on its path. */
+      @font-face { font-family: 'Boot'; font-weight: 500 800; font-display: block; src: url('ui/fonts/fredoka-latin.woff2') format('woff2'); }
+      @font-face { font-family: 'Boot vi'; font-weight: 500 800; font-display: block; src: url('ui/fonts/baloo2-latin.woff2') format('woff2'); }
+      @font-face { font-family: 'Boot vi'; font-weight: 500 800; font-display: block; src: url('ui/fonts/baloo2-vietnamese.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      #boot { position: fixed; inset: 0; z-index: 10; overflow: hidden; user-select: none; -webkit-user-select: none; transition: opacity .8s ease-in-out;
+        --ink: #2b2350; --logo: min(6.4vw, 19vh); --low: 4vh; font: 700 18px/1.25 'Boot', system-ui, sans-serif; color: #fff; text-align: center;
+        background: linear-gradient(#0a7bd0 0%, #1b9ae8 30%, #7ccaf2 62%, #d3e6ee 78%, #c99d66 86%, #bb8c55 100%); }
+      :root:lang(vi) #boot { font-family: 'Boot vi', system-ui, sans-serif; }
+      [data-sky="night"] #boot { background: linear-gradient(#141c5c 0%, #263a92 34%, #4a5cae 62%, #6a74b8 78%, #5d4c6a 86%, #4a3b58 100%); }
       #boot.gone { opacity: 0; pointer-events: none; }
-      [data-sky="night"] #boot { background: #4f69a5; }
-      .boot-cover { position: relative; width: max(100vw, calc(100vh * 1836 / 631)); height: max(100vh, calc(100vw * 631 / 1836)); flex-shrink: 0; background: no-repeat center / 100% 100%; --bs: calc(0.23 * max(100vh, 100vw * 631 / 1836)); }
-      [data-sky="day"] .boot-cover { background-image: url(./loading-day.webp); }
-      [data-sky="night"] .boot-cover { background-image: url(./loading-night.webp); }
-      .boot-sprite { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: var(--bs); height: var(--bs); background: url(./louis-run.webp) 0 0 / calc(7 * var(--bs)) calc(2 * var(--bs)) no-repeat; animation: boot-col .3s steps(7) infinite, boot-row .6s steps(2) infinite; z-index: 1; }
-      .boot-still { display: none; position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: calc(var(--bs) * 0.5); height: calc(var(--bs) * 0.5); object-fit: contain; z-index: 1; }
-      .boot-shadow { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); width: calc(var(--bs) * 0.45); height: calc(var(--bs) * 0.08); background: radial-gradient(ellipse, rgba(29,58,74,.2) 0%, transparent 70%); border-radius: 50%; z-index: 1; }
-      .boot-text { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); margin: 0; font: 600 16px/1.4 system-ui, sans-serif; color: #1d3a4a; white-space: nowrap; z-index: 1; }
-      [data-sky="night"] .boot-text { color: rgba(255,255,255,.85); }
-      .boot-bar { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: 140px; height: 5px; background: rgba(29,58,74,.2); border-radius: 3px; overflow: hidden; z-index: 1; }
-      [data-sky="night"] .boot-bar { background: rgba(255,255,255,.18); }
-      .boot-fill { height: 100%; width: 0%; background: #1d3a4a; border-radius: 3px; transition: width .3s ease-out; }
-      [data-sky="night"] .boot-fill { background: rgba(255,255,255,.85); }
-      .boot-reload { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); padding: 8px 20px; background: rgba(29,58,74,.1); border: 1px solid rgba(29,58,74,.25); border-radius: 20px; color: #1d3a4a; font: 500 14px/1 system-ui, sans-serif; cursor: pointer; z-index: 1; }
-      [data-sky="night"] .boot-reload { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.3); color: rgba(255,255,255,.85); }
-      @keyframes boot-col { to { background-position-x: calc(-7 * var(--bs)); } }
-      @keyframes boot-row { to { background-position-y: calc(-2 * var(--bs)); } }
-      @keyframes boot-scroll { to { transform: translateX(-500px); } }
-      @media (max-width: 600px) { :root { --bs: 170px; } }
-      @media (prefers-reduced-motion: reduce) { .boot-scenery { animation: none; } }
+      .boot-logo, .boot-low { transition: opacity .25s ease-out; }
+      #boot.gone .boot-logo, #boot.gone .boot-low { opacity: 0; } /* first the name, so it never lies over the one on the title card */
+      .boot-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 79%; transform-origin: 50% 45%; opacity: 0; transition: opacity .3s ease-out; animation: boot-zoom 14s ease-in-out infinite alternate; }
+      .boot-art img.in { opacity: 1; }
+      .boot-logo { position: absolute; margin: 0; left: calc(4.2vw + env(safe-area-inset-left, 0px)); top: calc(8vh + env(safe-area-inset-top, 0px)); font-size: var(--logo); line-height: 1; letter-spacing: .01em; -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; text-shadow: 0 .09em 0 var(--ink); }
+      .boot-logo span { display: block; }
+      .boot-low { --w: min(320px, round(down, 72vw, 2px)); position: absolute; left: calc(round(down, 50vw, 1px) - var(--w) / 2); bottom: calc(var(--low) + env(safe-area-inset-bottom, 0px)); width: var(--w); }
+      .boot-text { margin: 0 -40px 6px; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: .02em; }
+      .boot-logo, .boot-text { visibility: hidden; }
+      .lettered .boot-logo, .lettered .boot-text { visibility: visible; }
+      .plain .boot-logo, .plain .boot-text { font-family: system-ui, sans-serif; }
+      @media (max-aspect-ratio: 13/20) { .boot-art img { object-position: 55% 30%; } }
+      /* The game's own bar (ui-base.css .bar): round art, only the caps are sliced. */
+      .boot-bar { height: 22px; padding: 4px 5px; box-sizing: border-box; border: 0 solid transparent; position: relative; }
+      .boot-bar::before, .boot-fill::before { content: ''; position: absolute; inset: 0; border: solid transparent; border-width: 0 11px; border-image: url(ui/kit/bar-track.webp) 0 28 fill / 0 11px stretch; }
+      .boot-fill { position: relative; height: 14px; width: 0; min-width: 14px; transition: width .3s ease-out; }
+      .boot-fill::before { border-width: 0 7px; border-image: url(ui/kit/bar-fill.webp) 0 26 fill / 0 7px stretch; filter: sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.02); }
+      .boot-reload { padding: 9px 22px; border: 3px solid var(--ink); border-radius: 99px; background: #ffd23f; color: var(--ink); font: inherit; line-height: 1; pointer-events: auto; cursor: pointer; }
+      .boot-dots i { position: absolute; top: -3vh; left: var(--x); width: var(--d); height: var(--d); background: radial-gradient(closest-side, rgba(255,255,255,.95) 20%, rgba(255,255,255,0)); opacity: .8; animation: boot-fall var(--t) linear var(--w) infinite; }
+      @keyframes boot-zoom { to { transform: scale(1.03); } }
+      @keyframes boot-fall { to { transform: translate(4vw, 106vh); } }
+      @media (min-aspect-ratio: 2/1) { #boot { --low: 2.2vh; --logo: min(5.4vw, 16.5vh); } .boot-logo { top: calc(6vh + env(safe-area-inset-top, 0px)); } }
+      @media (max-aspect-ratio: 3/2) { #boot { --logo: min(13vw, 9vh); } .boot-logo { left: 0; right: 0; top: calc(3vh + env(safe-area-inset-top, 0px)); } .boot-logo span { display: inline; } }
+      @media (prefers-reduced-motion: reduce) { .boot-art img { animation: none; transition: none; } .boot-dots { display: none; } #boot .boot-fill { transition: none; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-CZZNFnQw.js"></script>
+    <script type="module" crossorigin src="./assets/index-Cui0UzNK.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-is3AtkWI.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CaY-HU8K.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-QEXWSbHW.css">
   </head>
   <body>
     <canvas id="stage" tabindex="0"></canvas>
     <div id="touch"></div>
     <div id="ui"></div>
     <div id="boot">
-      <div class="boot-cover">
-        <div class="boot-sprite" aria-hidden="true"></div>
-        <img class="boot-still" src="./preload.webp" alt="Louis" width="100" height="100" aria-hidden="true" />
-        <div class="boot-shadow" aria-hidden="true"></div>
-        <p class="boot-text" id="boot-text">Waking Louis up...</p>
-        <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+      <div class="boot-art" id="boot-art" aria-hidden="true"></div>
+      <div class="boot-dots" id="boot-dots" aria-hidden="true"></div>
+      <p class="boot-logo"><span>Louis</span> <span>Nguyen</span></p>
+      <div class="boot-low">
+        <p class="boot-text" id="boot-text">Louis is on his way…</p>
+        <div class="boot-bar" id="boot-bar" role="progressbar" aria-labelledby="boot-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="boot-fill" id="boot-fill"></div></div>
       </div>
+      <script>
+        (function () {
+          var root = document.documentElement, box = document.getElementById('boot'), text = document.getElementById('boot-text');
+          // The browser takes the first line that fits (and the other shape when a phone is turned); the background colours stand in until then.
+          var pic = document.createElement('picture'), base = './splash-' + root.dataset.sky, img = new Image();
+          [['tall', 'avif'], ['tall', 'webp'], ['wide', 'avif'], ['wide', 'webp']].forEach(function (k) {
+            var s = document.createElement('source');
+            if (k[0] === 'tall') s.media = '(max-aspect-ratio: 13/20)';
+            s.type = 'image/' + k[1]; s.srcset = base + '-' + k[0] + '.' + k[1]; pic.appendChild(s);
+          });
+          img.alt = ''; img.decoding = 'async'; img.setAttribute('fetchpriority', 'high');
+          img.onload = function () { img.className = 'in'; };
+          pic.appendChild(img); img.src = base + '-wide.webp';
+          document.getElementById('boot-art').appendChild(pic);
+          if (root.lang === 'vi') text.textContent = 'Louis \u0111ang ch\u1ea1y t\u1edbi\u2026';
+          // Letters appear once, in the right font; without it after 3 s in the system's.
+          var face = root.lang === 'vi' ? '700 18px "Boot vi"' : '700 18px Boot', shown = false;
+          var show = function (cls) { if (shown) return; shown = true; box.className += cls; };
+          var late = setTimeout(function () { show(' lettered plain'); }, 3000);
+          document.fonts.load(face, 'Louis Nguyen ' + text.textContent).then(function (f) { clearTimeout(late); show(f.length ? ' lettered' : ' lettered plain'); }, function () { show(' lettered plain'); });
+          for (var i = 0, dots = ''; i < 14; i++) dots += '<i style="--x:' + (i * 37 % 100) + '%;--d:' + (7 + i % 5 * 2) + 'px;--t:' + (11 + i * 5 % 9) + 's;--w:-' + (i * 7 % 17) + 's"></i>';
+          document.getElementById('boot-dots').innerHTML = dots;
+        })();
+      </script>
     </div>
-    <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;background:#9fd8e0;color:#1d3a4a;font:600 18px/1.4 system-ui,sans-serif">Louis Nguyen (nqvinh): this page needs JavaScript. Trang này cần JavaScript.</p></noscript>
-    <script>
-      (function(){
-        var vi = (navigator.language||'').toLowerCase().indexOf('vi') === 0;
-        if (vi) document.getElementById('boot-text').textContent = '\u0110ang \u0111\u00e1nh th\u1ee9c Louis\u2026';
-        var i = new Image(); i.src = './louis-run.webp';
-        i.onerror = function(){ var s = document.querySelector('.boot-sprite'); if(s) s.style.display='none'; var t = document.querySelector('.boot-still'); if(t) t.style.display='block'; };
-      })();
-    </script>
+    <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;background:#9fd8e0;color:#1d3a4a;font:600 18px/1.4 system-ui,sans-serif">Louis Nguyen (nqvinh): this page needs JavaScript. Trang này cần JavaScript.</p></noscript>
   </body>
 </html>
