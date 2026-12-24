@@ -1,0 +1,1 @@
+function c(t){const{renderer:r,scene:n,camera:s}=t.stage,a=()=>new Promise(e=>requestAnimationFrame(()=>e()));return{frame:a,async shader(e){await Promise.race([r.compileAsync(e,s,n).catch(()=>null),new Promise(i=>setTimeout(i,1500))]),await a()},async texture(e){r.initTexture(e),await a()}}}export{c as a};
