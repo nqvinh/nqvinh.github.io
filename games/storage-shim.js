@@ -41,6 +41,22 @@
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return hidden ? 'hidden' : 'visible' } });
     document.dispatchEvent(new Event('visibilitychange'));
   });
+  // On a phone the browser's own gestures stop at the site's page and begin again in here: a long press would mark the game's words or call a menu, two
+  // fingers would zoom the page. The rules weigh nothing (:where), so whatever a game says itself goes first; a field keeps its text and its paste menu.
+  var doc = window.document, FIELD = 'input, textarea, [contenteditable]';
+  if (doc && doc.adoptedStyleSheets && window.CSSStyleSheet) {
+    var sheet = new window.CSSStyleSheet();
+    sheet.replaceSync('@media (any-pointer: coarse) { :where(html, body) { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none }'
+      + ' :where(' + FIELD + ') { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default } }');
+    doc.adoptedStyleSheets = [].concat(Array.from(doc.adoptedStyleSheets), sheet);
+  }
+  if (doc && doc.addEventListener) {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { doc.addEventListener(t, function (e) { e.preventDefault() }, { passive: false }) });
+    doc.addEventListener('contextmenu', function (e) {
+      var finger = e.pointerType ? e.pointerType !== 'mouse' : window.matchMedia('(pointer: coarse)').matches; // a right click with a mouse stays what it is
+      if (finger && !(e.target.closest && e.target.closest(FIELD))) e.preventDefault();
+    });
+  }
   // Key presses stay inside the frame; Esc has to close the phone from here too.
   window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && !e.repeat) tell({ type: 'nqv-close' }) }, true);
 })();

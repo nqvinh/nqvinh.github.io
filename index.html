@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Louis Nguyen - a small planet to explore</title>
     <meta name="description" content="Walk, kick and explore the small planet of Louis Nguyen: CTO at a game studio." />
     <meta name="theme-color" content="#9fd8e0" />
@@ -99,7 +99,12 @@
     })();
     </script>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8e0; overscroll-behavior: none; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8e0; }
+      /* The browser's own gestures: none of them while the game is there (src/ui/no-browser-gestures.ts has what CSS cannot say). Zoom goes by every
+         element up to the root, so this one line holds for all; a scrolling area names its own touch-action. `.page` = the plain profile, a page to read. */
+      html:not(.page), html:not(.page) body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+      input, textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
+      input, textarea, [contenteditable], a[href] { -webkit-touch-callout: default; }
       #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
       #ui, #touch { position: fixed; inset: 0; pointer-events: none; }
       /* Loading screen: one painting (day or night, wide or tall: only that one is loaded), the name in its sky, the bar on its path. */
@@ -137,9 +142,9 @@
       @media (max-aspect-ratio: 3/2) { #boot { --logo: min(13vw, 9vh); } .boot-logo { left: 0; right: 0; top: calc(3vh + env(safe-area-inset-top, 0px)); } .boot-logo span { display: inline; } }
       @media (prefers-reduced-motion: reduce) { .boot-art img { animation: none; transition: none; } .boot-dots { display: none; } #boot .boot-fill { transition: none; } }
     </style>
-    <script type="module" crossorigin src="./assets/index-DszTVZW8.js"></script>
+    <script type="module" crossorigin src="./assets/index-CLmDrHtk.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-CNtHmo3x.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DcNRUU15.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-C8LBVVpF.css">
     <link rel="modulepreload" crossorigin href="./assets/rapier-dK7nuPYk.js">
     <link rel="preload" as="fetch" type="application/wasm" crossorigin href="./assets/rapier-u8gCVdJH.wasm">
   </head>
