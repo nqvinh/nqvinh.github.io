@@ -16,6 +16,7 @@
       get length() { return map.size }
     };
   }
+  tell({ type: 'nqv-ready' }); // the phone shows a game only after this: a page the browser refused to frame never says it
   window.gameStorage = storage(saved, true);
   window.gameSessionStorage = storage({}, false);
   // The frame counts as a foreign origin, even to its own files: a picture painted into a texture has to be asked for with this mark.
@@ -23,6 +24,22 @@
   if (image) Object.defineProperty(window.HTMLImageElement.prototype, 'src', {
     configurable: true, enumerable: true, get: image.get,
     set: function (url) { if (!this.crossOrigin && !/^(data|blob):/.test(url)) this.crossOrigin = 'anonymous'; image.set.call(this, url) }
+  });
+  // The phone says when it hides the game: the page then reports itself hidden, which every game already answers by stopping its loop and sound.
+  // A page the phone forced "hidden" is not throttled by the browser, so its animation frames are held here until it is shown again: the loop really stops.
+  var raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame, held = new Map(), off = false, serial = 0;
+  if (raf && caf) {
+    window.requestAnimationFrame = function (cb) { if (!off) return raf.call(window, cb); var id = --serial; held.set(id, cb); return id };
+    window.cancelAnimationFrame = function (id) { if (!held.delete(id)) caf.call(window, id) };
+  }
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent || !e.data || e.data.type !== 'nqv-visibility') return;
+    var hidden = !!e.data.hidden;
+    off = hidden;
+    if (!hidden) { held.forEach(function (cb) { raf.call(window, cb) }); held.clear() }
+    Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return hidden } });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return hidden ? 'hidden' : 'visible' } });
+    document.dispatchEvent(new Event('visibilitychange'));
   });
   // Key presses stay inside the frame; Esc has to close the phone from here too.
   window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && !e.repeat) tell({ type: 'nqv-close' }) }, true);
