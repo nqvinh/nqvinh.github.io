@@ -5,6 +5,20 @@
         <link>https://nqvinh.dev/blog/</link>
         <description>Notes on building AI agents, games, and developer tools.</description>
         <item>
+          <title>Weavon: xuất PDF tiếng Việt từ Markdown mà không cần cài LaTeX, có đáng tin không?</title>
+          <link>https://nqvinh.dev/blog/weavon-markdown-to-pdf-without-latex-vi/</link>
+          <guid>https://nqvinh.dev/blog/weavon-markdown-to-pdf-without-latex-vi/</guid>
+          <description>Weavon là bản viết lại Pandoc bằng Rust, gói gọn trong một file và tự xuất được PDF mà không cần LaTeX. Bài này giới thiệu nó làm được gì, chữ Việt hiển thị ra sao, và những điểm bạn nên cân nhắc trước khi dùng.</description>
+          <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+        </item>
+<item>
+          <title>Weavon turns Markdown into PDF without LaTeX. How far should you trust it?</title>
+          <link>https://nqvinh.dev/blog/weavon-markdown-to-pdf-without-latex/</link>
+          <guid>https://nqvinh.dev/blog/weavon-markdown-to-pdf-without-latex/</guid>
+          <description>Weavon is a Rust rewrite of Pandoc that ships as one file and draws its own PDFs. Here is what holds up, what to watch, and when to use it.</description>
+          <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+        </item>
+<item>
           <title>Tạo video AI bằng tài khoản SuperGrok thông qua MCP server</title>
           <link>https://nqvinh.dev/blog/chain-video-pipeline-vi/</link>
           <guid>https://nqvinh.dev/blog/chain-video-pipeline-vi/</guid>
